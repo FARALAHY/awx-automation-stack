@@ -1,0 +1,27 @@
+---
+- name: Installer et configurer PostgreSQL
+  hosts: all
+  become: yes
+  tasks:
+    - name: Installer PostgreSQL
+      apt:
+        name:
+          - postgresql
+          - postgresql-contrib
+        state: present
+    - name: S'assurer que PostgreSQL est démarré
+      service:
+        name: postgresql
+        state: started
+        enabled: yes
+    - name: Créer un utilisateur PostgreSQL
+      become_user: postgres
+      postgresql_user:
+        name: demo_user
+        password: "demo_pass"
+        role_attr_flags: CREATEDB
+    - name: Créer une base PostgreSQL
+      become_user: postgres
+      postgresql_db:
+        name: demo_db
+        owner: demo_user
